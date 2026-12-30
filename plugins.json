@@ -1,0 +1,22 @@
+[
+    {
+        "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Korduene_Logo.png",
+        "fileHash": "sha256-99357e64ec69a5993bd45240e7181c1554bb1ed7fe0cc3f7684f7a3d90d66377",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/pinkeva123/TestPlugins",
+        "fileSize": 10684,
+        "status": 1,
+        "language": "id",
+        "authors": [
+            "pinkeva123"
+        ],
+        "tvTypes": [
+            "Movie"
+        ],
+        "version": 1,
+        "internalName": "ExampleProvider",
+        "description": "Plugin pertama pinkeva123",
+        "url": "https://raw.githubusercontent.com/pinkeva123/TestPlugins/builds/ExampleProvider.cs3",
+        "name": "ExampleProvider"
+    }
+]
