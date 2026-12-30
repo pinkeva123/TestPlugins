@@ -1,66 +1,8 @@
-package com.example
-
-import com.lagradost.cloudstream3.*
-import com.lagradost.cloudstream3.utils.*
-
-class ExampleProvider : MainAPI() {
-    override var mainUrl = "https://example.com"
-    override var name = "ExampleProvider"
-    override val hasMainPage = true
-    override var lang = "id"
-    override val supportedTypes = setOf(TvType.Movie)
-
-    override val mainPage = mainPageOf(
-        "" to "Beranda Contoh"
-    )
-
-    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
-        val movies = listOf(
-            newMovieSearchResponse("Film Contoh Satu", "$mainUrl/1") {
-                this.posterUrl = "https://picsum.photos/300/450?1"
-            },
-            newMovieSearchResponse("Film Contoh Dua", "$mainUrl/2") {
-                this.posterUrl = "https://picsum.photos/300/450?2"
-            }
-        )
-        return newHomePageResponse(request.name, movies)
-    }
-
-    override suspend fun search(query: String): List<SearchResponse> {
-        val movies = listOf(
-            newMovieSearchResponse("Film Contoh Satu", "$mainUrl/1") {
-                this.posterUrl = "https://picsum.photos/300/450?1"
-            },
-            newMovieSearchResponse("Film Contoh Dua", "$mainUrl/2") {
-                this.posterUrl = "https://picsum.photos/300/450?2"
-            }
-        )
-        return movies.filter { it.name.contains(query, ignoreCase = true) }
-    }
-
-    override suspend fun load(url: String): LoadResponse {
-        val title = if (url.endsWith("/2")) "Film Contoh Dua" else "Film Contoh Satu"
-        return newMovieLoadResponse(title, url, TvType.Movie, url) {
-            this.posterUrl = "https://picsum.photos/300/450?1"
-            this.plot = "Ini halaman film contoh. Klik tombol putar buat ngetes videonya."
-        }
-    }
-
-    override suspend fun loadLinks(
-        data: String,
-        isCasting: Boolean,
-        subtitleCallback: (SubtitleFile) -> Unit,
-        callback: (ExtractorLink) -> Unit
-    ): Boolean {
-        callback.invoke(
-            newExtractorLink(
-                "Contoh",
-                "Video Contoh",
-                "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
-            ) {
-                this.quality = Qualities.P720.value
-            }
-        )
-        return true
-    }
+{
+  "name": "TestPlugins",
+  "description": "Plugin buatan sendiri",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/pinkeva123/TestPlugins/builds/plugins.json"
+  ]
 }
