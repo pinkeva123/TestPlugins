@@ -1,0 +1,7 @@
+{ "name": "pinkeva123 plugins",
+  "description": "Plugin pertama pinkeva123",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/pinkeva123/TestPlugins/builds/plugins.json"
+  ]
+}
