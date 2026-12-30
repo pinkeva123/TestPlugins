@@ -47,7 +47,7 @@ class ExampleProvider : MainAPI() { // All providers must be an instance of Main
             newExtractorLink(
                 "Contoh",
                 "Video Contoh",
-                "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+            "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
             ) {
                 this.quality = Qualities.P720.value
             }
