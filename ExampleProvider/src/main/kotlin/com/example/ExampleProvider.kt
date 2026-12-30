@@ -1,39 +1,47 @@
 package com.example
 
-import com.lagradost.cloudstream3.MainAPI
-import com.lagradost.cloudstream3.SearchResponse
-import com.lagradost.cloudstream3.TvType
-import com.lagradost.cloudstream3.HomePageResponse
-import com.lagradost.cloudstream3.MainPageRequest
 import com.lagradost.cloudstream3.*
-import com.lagradost.cloudstream3.utils.*
-class ExampleProvider : MainAPI() { // All providers must be an instance of MainAPI
-    override var mainUrl = "https://example.com/" 
-    override var name = "Example provider"
+import com.lagradost.cloudstream3.app
+import java.net.URLEncoder
+
+class ExampleProvider : MainAPI() {
+    override var mainUrl = "https://archive.org"
+    override var name = "Film Klasik"
+    override val hasMainPage = true
+    override var lang = "en"
     override val supportedTypes = setOf(TvType.Movie)
 
-    override var lang = "id"
-
-    // Enable this when your provider has a main page
-    override val hasMainPage = true
-    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
-        val film = listOf(
-            newMovieSearchResponse("Film Contoh Satu", "$mainUrl/1") {
-                this.posterUrl = "https://picsum.photos/300/450?1"
-            },
-            newMovieSearchResponse("Film Contoh Dua", "$mainUrl/2") {
-                this.posterUrl = "https://picsum.photos/300/450?2"
+    private fun parseList(json: String): List<SearchResponse> {
+        val regex = Regex("\"identifier\":\"([^\"]+)\",\"title\":\"([^\"]+)\"")
+        return regex.findAll(json).map { m ->
+            val id = m.groupValues[1]
+            val title = m.groupValues[2]
+            newMovieSearchResponse(title, id, TvType.Movie) {
+                posterUrl = "https://archive.org/services/img/$id"
             }
-        )
-        return newHomePageResponse("Beranda Contoh", film)
+        }.toList()
     }
-    // This function gets called when you search for something
+
+    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
+        val url = "https://archive.org/advancedsearch.php?q=collection%3Asilent_films+AND+mediatype%3Amovies&fl[]=identifier&fl[]=title&sort[]=downloads+desc&rows=30&output=json"
+        val json = app.get(url).text
+        return newHomePageResponse(listOf(HomePageList("Film Klasik Populer", parseList(json))))
+    }
+
     override suspend fun search(query: String): List<SearchResponse> {
-        return listOf()
-    }    override suspend fun load(url: String): LoadResponse {
-        return newMovieLoadResponse("Film Contoh", url, TvType.Movie, url) {
-            this.posterUrl = "https://picsum.photos/300/450?1"
-            this.plot = "Ini halaman film contoh. Klik tombol putar buat ngetes videonya."
+        val q = URLEncoder.encode("title:($query) AND collection:silent_films AND mediatype:movies", "UTF-8")
+        val url = "https://archive.org/advancedsearch.php?q=$q&fl[]=identifier&fl[]=title&sort[]=downloads+desc&rows=30&output=json"
+        val json = app.get(url).text
+        return parseList(json)
+    }
+
+    override suspend fun load(url: String): LoadResponse {
+        val id = url
+        val json = app.get("https://archive.org/metadata/$id").text
+        val title = Regex("\"title\":\"([^\"]+)\"").find(json)?.groupValues?.get(1) ?: id
+        return newMovieLoadResponse(title, id, TvType.Movie, id) {
+            posterUrl = "https://archive.org/services/img/$id"
+            plot = "Film klasik dari Archive.org"
         }
     }
 
@@ -43,15 +51,19 @@ class ExampleProvider : MainAPI() { // All providers must be an instance of Main
         subtitleCallback: (SubtitleFile) -> Unit,
         callback: (ExtractorLink) -> Unit
     ): Boolean {
-        callback.invoke(
-            newExtractorLink(
-                "Contoh",
-                "Video Contoh",
-            "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-            ) {
-                this.quality = Qualities.P720.value
-            }
-        )
-        return true
+        val id = data
+        val json = app.get("https://archive.org/metadata/$id").text
+        val regex = Regex("\"name\":\"([^\"]+\\.mp4)\"")
+        val files = regex.findAll(json).map { it.groupValues[1] }.distinct().toList()
+        val sorted = files.sortedByDescending { it.contains("512kb") }
+        for (file in sorted) {
+            val link = "https://archive.org/download/$id/" + file.replace(" ", "%20")
+            callback.invoke(
+                newExtractorLink("Archive", file, link) {
+                    this.quality = Qualities.Unknown.value
+                }
+            )
+        }
+        return sorted.isNotEmpty()
     }
 }
