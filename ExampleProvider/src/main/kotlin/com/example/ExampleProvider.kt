@@ -25,7 +25,7 @@ class ExampleProvider : MainAPI() {
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val url = "https://archive.org/advancedsearch.php?q=collection%3Asilent_films+AND+mediatype%3Amovies&fl[]=identifier&fl[]=title&sort[]=downloads+desc&rows=30&output=json"
         val json = app.get(url).text
-        return newHomePageResponse(listOfHomePageList("Live Streaming", listOf(newMovieSearchResponse("Channel Tes Live", "live|Channel Tes Live|https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", TvType.Live))),HomePageList("Film Klasik Populer", parseList(json))))
+        return newHomePageResponse(listOf(HomePageList("Live Streaming", listOf(newMovieSearchResponse("Channel Tes Live", "live|Channel Tes Live|https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", TvType.Live))),HomePageList("Film Klasik Populer", parseList(json))))
     }
 
     override suspend fun search(query: String): List<SearchResponse> {
