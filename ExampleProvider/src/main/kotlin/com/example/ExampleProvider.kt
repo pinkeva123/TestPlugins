@@ -28,29 +28,4 @@ class ExampleProvider : MainAPI() {
     )
 
     // Menampilkan daftar saluran di halaman utama
-    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
-        val items = daftarSaluran.map { saluran ->
-            newLiveSearchResponse(
-                name = saluran.nama,
-                url = saluran.streamUrl,
-                type = TvType.Live
-            ) {
-                this.posterUrl = saluran.logo
-            }
-        }
-        return newHomePageResponse(
-            list = HomePageList("Saluran TV Langsung", items, isHorizontalImages = true),
-            hasNext = false
-        )
-    }
-
-    // Fitur pencarian saluran
-    override suspend fun search(query: String): List<SearchResponse> {
-        return daftarSaluran
-            .filter { it.nama.contains(query, ignoreCase = true) }
-            .map { saluran ->
-                newLiveSearchResponse(saluran.nama, saluran.streamUrl, TvType.Live) {
-                    this.posterUrl = saluran.logo
-                }
-            }
-    }
+    override suspend fun getMainPage(page: Int, request: MainPageRe
